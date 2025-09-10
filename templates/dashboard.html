@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hotel Dashboard</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="dashboard-container">
+    <!-- Sticky Header -->
+    <header class="dashboard-header">
+      <h2>Welcome, {{hotel}}</h2>
+    </header>
+
+    <!-- Scrollable Content -->
+    <main class="dashboard-content">
+      <!-- Add Customer Panel -->
+      <div class="panel">
+        <h3>Add Customer</h3>
+        <form method="post" action="/customers">
+          <input type="text" name="roomNumber" placeholder="Room Number" required>
+          <input type="text" name="name" placeholder="Customer Name" required>
+          <input type="text" name="mobile" placeholder="Mobile Number" required>
+          <button type="submit">Add Customer</button>
+        </form>
+        
+
+        <!-- Customer List Panel -->
+        <div class="panel">
+            <h3>Customer List</h3>
+
+            <!-- Search bar -->
+            <input
+                type="text"
+                id="roomSearch"
+                placeholder="Search by Room Number"
+                onkeyup="filterCustomers()"
+                style="margin-bottom: 10px; padding: 5px; width: 100%;"
+            >
+
+            <div>
+                <table id="customerTable">
+                <tr class="header">
+                    <th>Room</th>
+                    <th>Name</th>
+                    <th>Mobile</th>
+                    <th>Key</th>
+                </tr>
+                </table>
+                
+                <div style="max-height: 300px; overflow-y: auto;">
+                    <table id="customerTable" style="width: 100%; border-collapse: collapse;">
+                    {% for c in customers %}
+                    <tr class="customer-row">
+                        <td>{{ c.roomNumber }}</td>
+                        <td>{{ c.name }}</td>
+                        <td>{{ c.mobile }}</td>
+                        <td>{{ c.key }}</td>
+                    </tr>
+                    {% endfor %}
+                    </table>
+                </div>
+                
+            </div>
+        </div>
+
+            
+      <!-- Upload PDFs Panel -->
+      <div class="panel">
+        <h3>Upload More PDFs</h3>
+        <form id="pdfForm" onsubmit="addPDFs(event)" enctype="multipart/form-data">
+          <label>Select PDFs (up to 20)</label>
+          <input type="file" name="pdfs" multiple accept="application/pdf">
+          <button type="submit">Upload PDFs</button>
+        </form>
+      </div>
+    </main>
+  </div>
+
+<script>
+  // Fix mobile vh issue
+  function setVh() {
+    document.documentElement.style.setProperty('--vh', `${window.innerHeight * 0.01}px`);
+  }
+  window.addEventListener('resize', setVh);
+  window.addEventListener('load', setVh);
+
+  async function addPDFs(event) {
+    event.preventDefault();
+    const formData = new FormData(document.getElementById("pdfForm"));
+    const response = await fetch("/add_pdfs", {
+        method: "POST",
+        body: formData,
+        credentials: "same-origin" // <-- add this line
+    });
+    const data = await response.json();
+    alert(data.message || data.error);
+    document.getElementById("pdfForm").reset();
+  }
+
+  function filterCustomers() {
+    const input = document.getElementById("roomSearch");
+    const filter = input.value.toUpperCase();
+    const table = document.getElementById("customerTable");
+    const tr = table.getElementsByTagName("tr");
+
+    // Skip header row (i=0)
+    for (let i = 1; i < tr.length; i++) {
+      const td = tr[i].getElementsByTagName("td")[0]; // Room number column
+      if (td) {
+        const txtValue = td.textContent || td.innerText;
+        tr[i].style.display = txtValue.toUpperCase().indexOf(filter) > -1 ? "" : "none";
+      }
+    }
+  }
+</script>
+</body>
+</html>

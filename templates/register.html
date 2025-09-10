@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Hotel Registration</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>🏨 Hotel Registration</h1>
+        <form method="post" action="/register" enctype="multipart/form-data">
+            <input type="text" name="hotel_name" placeholder="Hotel Name" required>
+            <input type="password" name="password" placeholder="Create Password" required>
+            <input type="file" name="pdfs" accept="application/pdf" multiple>
+            <button type="submit">Register</button>
+        </form>
+        <p>Already registered? <a href="/">Login here</a></p>
+    </div>
+</body>
+</html>
